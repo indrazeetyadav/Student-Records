@@ -1,6 +1,8 @@
+import { useState } from "react";
+import AddStudent from "./AddStudent";
 
 function StudentList() {
-  const students = [
+  const [students, setStudents] = useState([
     {
       rollNo: 101,
       name: "Rahul Sharma",
@@ -19,11 +21,23 @@ function StudentList() {
       course: "B.Tech",
       status: "Active"
     }
-  ];
+  ]);
+
+  function addStudent(newStudent) {
+    if (students.some(s => s.rollNo === newStudent.rollNo)) {
+      alert("Roll number already exists!");
+      return false;
+    }
+
+    setStudents(prev => [...prev, newStudent]);
+    return true;
+  }
 
   return (
     <div className="student-list">
       <h2>Student Records</h2>
+
+      <AddStudent addStudent={addStudent} />
 
       <table>
         <thead>
