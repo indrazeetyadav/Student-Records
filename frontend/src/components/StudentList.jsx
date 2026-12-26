@@ -6,6 +6,7 @@ const API_URL = "http://localhost:5001/api/students";
 function StudentList() {
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [editingStudent, setEditingStudent] = useState(null);
 
   async function fetchStudents() {
     try {
@@ -73,11 +74,49 @@ function StudentList() {
     }
   }
 
+  async function updateStudent(id, updatedStudent) {
+    try {
+        const response = await fetch(`${API_URL}/${id}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(updatedStudent)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert(data.message);
+            return false;
+        }
+
+        setStudents(prev =>
+            prev.map(student =>
+                student._id === id ? data : student
+            )
+        );
+
+        setEditingStudent(null);
+        return true;
+
+    } catch (error) {
+        alert("Unable to update student");
+        return false;
+    }
+}
+
   return (
     <div className="student-list">
       <h2>Student Records</h2>
 
-      <AddStudent addStudent={addStudent} />
+      <AddStudent
+    key={editingStudent?._id || "new"}
+    addStudent={addStudent}
+    editingStudent={editingStudent}
+    updateStudent={updateStudent}
+    cancelEdit={() => setEditingStudent(null)}
+/>
 
       {loading ? (
         <p>Loading students...</p>
@@ -102,6 +141,13 @@ function StudentList() {
                 <td>{student.status}</td>
 
                 <td>
+                  <button
+                    className="edit-btn"
+                    onClick={() => setEditingStudent(student)}
+                  >
+                    Edit
+                  </button>
+
                   <button
                     className="delete-btn"
                     onClick={() => deleteStudent(student._id)}

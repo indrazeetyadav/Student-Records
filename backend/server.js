@@ -75,7 +75,42 @@ app.delete("/api/students/:id", async (req, res) => {
     }
 });
 
+app.put("/api/students/:id", async (req, res) => {
+    try {
+        const { rollNo, name, course, status } = req.body;
 
+        const student = await Student.findByIdAndUpdate(
+            req.params.id,
+            { rollNo, name, course, status },
+            { new: true, runValidators: true }
+        );
+
+        if (!student) {
+            return res.status(404).json({
+                message: "Student not found"
+            });
+        }
+
+        res.status(200).json(student);
+
+    } catch (error) {
+        if (error.code === 11000) {
+            return res.status(409).json({
+                message: "Roll number already exists"
+            });
+        }
+
+        if (error.name === "ValidationError") {
+            return res.status(400).json({
+                message: error.message
+            });
+        }
+
+        res.status(500).json({
+            message: "Unable to update student"
+        });
+    }
+});
 mongoose.connect(process.env.MONGO_URI)
     .then(() => {
         console.log("MongoDB connected successfully");
