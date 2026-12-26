@@ -1,67 +1,92 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import AddStudent from "./AddStudent";
 
+const API_URL = "http://localhost:5001/api/students";
+
 function StudentList() {
-  const [students, setStudents] = useState([
-    {
-      rollNo: 101,
-      name: "Rahul Sharma",
-      course: "B.Tech",
-      status: "Active"
-    },
-    {
-      rollNo: 102,
-      name: "Priya Singh",
-      course: "BCA",
-      status: "Active"
-    },
-    {
-      rollNo: 103,
-      name: "Aman Verma",
-      course: "B.Tech",
-      status: "Active"
-    }
-  ]);
+    const [students, setStudents] = useState([]);
+    const [loading, setLoading] = useState(true);
 
-  function addStudent(newStudent) {
-    if (students.some(s => s.rollNo === newStudent.rollNo)) {
-      alert("Roll number already exists!");
-      return false;
+    async function fetchStudents() {
+        try {
+            const response = await fetch(API_URL);
+
+            if (!response.ok) {
+                throw new Error("Unable to fetch students");
+            }
+
+            const data = await response.json();
+            setStudents(data);
+        } catch (error) {
+            alert(error.message);
+        } finally {
+            setLoading(false);
+        }
     }
 
-    setStudents(prev => [...prev, newStudent]);
-    return true;
-  }
+    useEffect(() => {
+        fetchStudents();
+    }, []);
 
-  return (
-    <div className="student-list">
-      <h2>Student Records</h2>
+    async function addStudent(newStudent) {
+        try {
+            const response = await fetch(API_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(newStudent)
+            });
 
-      <AddStudent addStudent={addStudent} />
+            const data = await response.json();
 
-      <table>
-        <thead>
-          <tr>
-            <th>Roll No.</th>
-            <th>Name</th>
-            <th>Course</th>
-            <th>Status</th>
-          </tr>
-        </thead>
+            if (!response.ok) {
+                alert(data.message);
+                return false;
+            }
 
-        <tbody>
-          {students.map((student) => (
-            <tr key={student.rollNo}>
-              <td>{student.rollNo}</td>
-              <td>{student.name}</td>
-              <td>{student.course}</td>
-              <td>{student.status}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
+            setStudents(prev => [...prev, data]);
+            return true;
+
+        } catch (error) {
+            alert("Unable to connect to backend");
+            return false;
+        }
+    }
+
+    return (
+        <div className="student-list">
+            <h2>Student Records</h2>
+
+            <AddStudent addStudent={addStudent} />
+
+            {loading ? (
+                <p>Loading students...</p>
+            ) : (
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Roll No.</th>
+                            <th>Name</th>
+                            <th>Course</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {students.map(student => (
+                            <tr key={student._id}>
+                                <td>{student.rollNo}</td>
+                                <td>{student.name}</td>
+                                <td>{student.course}</td>
+                                <td>{student.status}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            )}
+        </div>
+    );
 }
 
 export default StudentList;

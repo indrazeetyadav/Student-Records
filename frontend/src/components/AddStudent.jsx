@@ -7,7 +7,7 @@ function AddStudent({ addStudent }) {
   const [course, setCourse] = useState("B.Tech");
   const [status, setStatus] = useState("Active");
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
 
     const newStudent = {
@@ -19,7 +19,7 @@ function AddStudent({ addStudent }) {
 
     if (!newStudent.name) return;
 
-    if (addStudent(newStudent)) {
+    if (await addStudent(newStudent)) {
       setName("");
       setRollNo("");
       setCourse("B.Tech");
