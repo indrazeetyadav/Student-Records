@@ -152,3 +152,15 @@ nav {
 .student-form button:hover {
   background-color: #1d4ed8;
 }
+.delete-btn {
+    background-color: #dc2626;
+    color: white;
+    padding: 8px 15px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.delete-btn:hover {
+    background-color: #b91c1c;
+}

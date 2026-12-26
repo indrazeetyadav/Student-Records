@@ -54,6 +54,28 @@ app.get("/api/students", async (req, res) => {
     }
 });
 
+app.delete("/api/students/:id", async (req, res) => {
+    try {
+        const student = await Student.findByIdAndDelete(req.params.id);
+
+        if (!student) {
+            return res.status(404).json({
+                message: "Student not found"
+            });
+        }
+
+        res.status(200).json({
+            message: "Student deleted successfully"
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Unable to delete student"
+        });
+    }
+});
+
+
 mongoose.connect(process.env.MONGO_URI)
     .then(() => {
         console.log("MongoDB connected successfully");
