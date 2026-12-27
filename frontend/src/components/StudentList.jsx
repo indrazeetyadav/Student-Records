@@ -1,11 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import AddStudent from "./AddStudent";
 
 const API_URL = "http://localhost:5001/api/students";
 
-function StudentList() {
-  const [students, setStudents] = useState([]);
-  const [loading, setLoading] = useState(true);
+function StudentList({ students, setStudents, loading }) {
+  
   const [editingStudent, setEditingStudent] = useState(null);
 
   async function fetchStudents() {
@@ -24,10 +23,6 @@ function StudentList() {
       setLoading(false);
     }
   }
-
-  useEffect(() => {
-    fetchStudents();
-  }, []);
 
   async function addStudent(newStudent) {
     try {
