@@ -1,9 +1,16 @@
-function Navbar(){
-    return(
+function Navbar({ onLogout }) {
+    return (
         <nav>
             <h2>Student Management System</h2>
-            <p>Admin Panel</p>
+
+            <button
+                className="logout-btn"
+                onClick={onLogout}
+            >
+                Logout
+            </button>
         </nav>
     );
 }
+
 export default Navbar;
