@@ -205,3 +205,23 @@ nav {
     border-radius: 6px;
     cursor: pointer;
 }
+aside li {
+    padding: 0;
+}
+
+aside a {
+    display: block;
+    color: white;
+    text-decoration: none;
+    padding: 13px 10px;
+    border-radius: 6px;
+}
+
+aside a:hover {
+    background-color: #334155;
+}
+
+aside a.active {
+    background-color: #2563eb;
+    font-weight: bold;
+}

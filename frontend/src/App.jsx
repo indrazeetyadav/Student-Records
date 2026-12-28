@@ -1,4 +1,4 @@
-
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { useState, useEffect } from "react";
 import Navbar from "./components/Navbar";
 import Sidebar from "./components/Sidebar";
@@ -48,6 +48,7 @@ function App() {
     ).size;
 
     return (
+    <BrowserRouter>
         <div>
             <Navbar />
 
@@ -55,25 +56,62 @@ function App() {
                 <Sidebar />
 
                 <main className="main-content">
-                    <h1>Welcome, Admin!</h1>
-                    <p>Manage your students efficiently.</p>
+                    <Routes>
 
-                    <div className="dashboard-cards">
-                        <Card title="Total Students" value={totalStudents} />
-                        <Card title="Active Students" value={activeStudents} />
-                        <Card title="Total Courses" value={totalCourses} />
-                        <Card title="Inactive Students" value={inactiveStudents} />
-                    </div>
+                        <Route path="/" element={
+                            <div>
+                                <h1>Welcome, Admin!</h1>
+                                <p>Manage your students efficiently.</p>
 
-                    <StudentList
-                        students={students}
-                        setStudents={setStudents}
-                        loading={loading}
-                    />
+                                <div className="dashboard-cards">
+                                    <Card title="Total Students" value={totalStudents} />
+                                    <Card title="Active Students" value={activeStudents} />
+                                    <Card title="Total Courses" value={totalCourses} />
+                                    <Card title="Inactive Students" value={inactiveStudents} />
+                                </div>
+                            </div>
+                        } />
+
+                        <Route path="/students" element={
+                            <StudentList
+                                students={students}
+                                setStudents={setStudents}
+                                loading={loading}
+                            />
+                        } />
+
+                        <Route path="/courses" element={
+                            <div>
+                                <h1>Courses</h1>
+
+                                <div className="dashboard-cards">
+                                    {[...new Set(students.map(s => s.course))]
+                                        .map(course => (
+                                            <Card
+                                                key={course}
+                                                title={course}
+                                                value={students.filter(
+                                                    s => s.course === course
+                                                ).length}
+                                            />
+                                        ))}
+                                </div>
+                            </div>
+                        } />
+
+                        <Route path="/settings" element={
+                            <div>
+                                <h1>Settings</h1>
+                                <p>Admin settings coming soon.</p>
+                            </div>
+                        } />
+
+                    </Routes>
                 </main>
             </div>
         </div>
-    );
+    </BrowserRouter>
+);
 }
 
 export default App;

@@ -1,14 +1,29 @@
-function Sidebar(){
-    return(
+import { NavLink } from "react-router-dom";
+
+function Sidebar() {
+    return (
         <aside>
             <h3>Menu</h3>
+
             <ul>
-                <li>Dashboard</li>
-                <li>Students</li>
-                <li>Courses</li>
-                <li>Settings</li>
+                <li>
+                    <NavLink to="/" end>Dashboard</NavLink>
+                </li>
+
+                <li>
+                    <NavLink to="/students">Students</NavLink>
+                </li>
+
+                <li>
+                    <NavLink to="/courses">Courses</NavLink>
+                </li>
+
+                <li>
+                    <NavLink to="/settings">Settings</NavLink>
+                </li>
             </ul>
         </aside>
     );
 }
+
 export default Sidebar;
