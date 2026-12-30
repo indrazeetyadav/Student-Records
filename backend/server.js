@@ -1,4 +1,4 @@
-
+const path = require("path");
 const Admin = require("./models/Admin");
 const Student = require("./models/Student");
 const express = require("express");
@@ -13,9 +13,11 @@ const auth = require("./middleware/auth");
 require("dotenv").config();
 
 const app = express();
+const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN ||
+    "http://localhost:5173";
 
 app.use(cors({
-    origin: "http://localhost:5173",
+    origin: CLIENT_ORIGIN,
     credentials: true
 }));
 
@@ -30,7 +32,7 @@ app.use("/api", (req, res, next) => {
     const safeMethods = ["GET", "HEAD", "OPTIONS"];
 
     if (!safeMethods.includes(req.method) &&
-        req.headers.origin !== "http://localhost:5173") {
+        req.headers.origin !== CLIENT_ORIGIN) {
         return res.status(403).json({
             message: "Origin not allowed"
         });
@@ -54,10 +56,11 @@ const loginLimiter = rateLimit({
     }
 });
 
-// Home route
-app.get("/", (req, res) => {
-    res.send("Student Management Backend is running!");
-});
+if (process.env.NODE_ENV !== "production") {
+    app.get("/", (req, res) => {
+        res.send("Student Management Backend is running!");
+    });
+}
 
 // Login
 app.post("/api/auth/login", loginLimiter, async (req, res) => {
@@ -83,9 +86,15 @@ app.post("/api/auth/login", loginLimiter, async (req, res) => {
         }
 
         const token = jwt.sign(
-            { sub: admin._id.toString() },
-            process.env.JWT_SECRET,
-            { algorithm: "HS256", expiresIn: "1h" }
+    {
+        sub: admin._id.toString(),
+        ver: admin.tokenVersion ?? 0
+    },
+    process.env.JWT_SECRET,
+    {
+        algorithm: "HS256",
+        expiresIn: "1h"
+    }
         );
 
         res.cookie("token", token, {
@@ -123,6 +132,87 @@ app.post("/api/auth/logout", (req, res) => {
     });
 });
 
+const passwordLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    message: {
+        message: "Too many password change attempts"
+    }
+});
+
+app.put("/api/auth/password", auth, passwordLimiter, async (req, res) => {
+    try {
+        const { currentPassword, newPassword } = req.body || {};
+
+        if (
+            typeof currentPassword !== "string" ||
+            typeof newPassword !== "string" ||
+            newPassword.length < 12 ||
+            Buffer.byteLength(currentPassword, "utf8") > 72 ||
+            Buffer.byteLength(newPassword, "utf8") > 72
+        ) {
+            return res.status(400).json({
+                message: "Invalid password. Use at least 12 characters for the new password."
+            });
+        }
+
+        if (currentPassword === newPassword) {
+            return res.status(400).json({
+                message: "New password must be different"
+            });
+        }
+
+        const admin = await Admin.findById(req.adminId)
+            .select("+password");
+
+        if (!admin) {
+            return res.status(404).json({
+                message: "Admin not found"
+            });
+        }
+
+        const isMatch = await bcrypt.compare(
+            currentPassword,
+            admin.password
+        );
+
+        if (!isMatch) {
+            return res.status(400).json({
+                message: "Current password is incorrect"
+            });
+        }
+
+        const hashedPassword = await bcrypt.hash(newPassword, 12);
+
+        const updated = await Admin.findOneAndUpdate(
+            {
+                _id: admin._id,
+                password: admin.password
+            },
+            {
+                $set: { password: hashedPassword },
+                $inc: { tokenVersion: 1 }
+            }
+        );
+
+        if (!updated) {
+            return res.status(409).json({
+                message: "Password has already changed"
+            });
+        }
+
+        res.clearCookie("token", cookieOptions);
+
+        res.status(200).json({
+            message: "Password changed successfully. Please log in again."
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Unable to change password"
+        });
+    }
+});
 // Protect all student APIs
 app.use("/api/students", auth);
 
@@ -233,6 +323,21 @@ app.put("/api/students/:id", async (req, res) => {
         });
     }
 });
+
+if (process.env.NODE_ENV === "production") {
+    const frontendPath = path.join(
+        __dirname,
+        "../frontend/dist"
+    );
+
+    app.use(express.static(frontendPath));
+
+    app.get(/^(?!\/api(?:\/|$)).*/, (req, res) => {
+        res.sendFile(
+            path.join(frontendPath, "index.html")
+        );
+    });
+}
 
 // Database connection
 mongoose.connect(process.env.MONGO_URI)

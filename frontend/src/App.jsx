@@ -1,4 +1,4 @@
-
+import Settings from "./components/Settings";
 import DashboardCharts from "./components/DashboardCharts";
 import { Users, UserCheck, BookOpen, UserX } from "lucide-react";
 import Login from "./components/Login.jsx";
@@ -11,7 +11,7 @@ import Card from "./components/Card";
 import StudentList from "./components/StudentList";
 import "./App.css";
 
-const API_URL = "http://localhost:5001/api/students";
+const API_URL = "/api/students";
 
 function DashboardApp({ onLogout }) {
     const [students, setStudents] = useState([]);
@@ -144,15 +144,7 @@ function DashboardApp({ onLogout }) {
                                 }
                             />
 
-                            <Route
-                                path="/settings"
-                                element={
-                                    <div>
-                                        <h1>Settings</h1>
-                                        <p>Admin settings coming soon.</p>
-                                    </div>
-                                }
-                            />
+                            <Route path="/settings" element={<Settings />} />
                         </Routes>
                     </main>
                 </div>
@@ -170,7 +162,7 @@ function App() {
         async function checkAuth() {
             try {
                 const response = await fetch(
-                    "http://localhost:5001/api/auth/me",
+                    "/api/auth/me",
                     {
                         credentials: "include"
                     }
@@ -211,7 +203,7 @@ function App() {
     async function handleLogout() {
         try {
             const response = await fetch(
-                "http://localhost:5001/api/auth/logout",
+                "/api/auth/logout",
                 {
                     method: "POST",
                     credentials: "include"

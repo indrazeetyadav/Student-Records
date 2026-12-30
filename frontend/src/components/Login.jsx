@@ -15,7 +15,7 @@ function Login({ onLogin }) {
 
         try {
             const response = await fetch(
-                "http://localhost:5001/api/auth/login",
+                "/api/auth/login",
                 {
                     method: "POST",
                     credentials: "include",
