@@ -1,3 +1,4 @@
+import { Users, UserCheck, BookOpen, UserX } from "lucide-react";
 import Login from "./components/Login.jsx";
 import { apiFetch } from "./api.js";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
@@ -67,12 +68,28 @@ function DashboardApp({ onLogout }) {
                     <p>Manage your students efficiently.</p>
 
                     <div className="dashboard-cards">
-                      <Card title="Total Students" value={totalStudents} />
-                      <Card title="Active Students" value={activeStudents} />
-                      <Card title="Total Courses" value={totalCourses} />
+                      <Card
+                        title="Total Students"
+                        value={totalStudents}
+                        icon={Users}
+                      />
+
+                      <Card
+                        title="Active Students"
+                        value={activeStudents}
+                        icon={UserCheck}
+                      />
+
+                      <Card
+                        title="Total Courses"
+                        value={totalCourses}
+                        icon={BookOpen}
+                      />
+
                       <Card
                         title="Inactive Students"
                         value={inactiveStudents}
+                        icon={UserX}
                       />
                     </div>
                   </div>
@@ -130,81 +147,67 @@ function DashboardApp({ onLogout }) {
   );
 }
 function App() {
-    const [authenticated, setAuthenticated] = useState(null);
+  const [authenticated, setAuthenticated] = useState(null);
 
-    useEffect(() => {
-        let cancelled = false;
+  useEffect(() => {
+    let cancelled = false;
 
-        async function checkAuth() {
-            try {
-                const response = await fetch(
-                    "http://localhost:5001/api/auth/me",
-                    {
-                        credentials: "include"
-                    }
-                );
+    async function checkAuth() {
+      try {
+        const response = await fetch("http://localhost:5001/api/auth/me", {
+          credentials: "include",
+        });
 
-                if (!cancelled) {
-                    setAuthenticated(response.ok);
-                }
-
-            } catch (error) {
-                if (!cancelled) {
-                    setAuthenticated(false);
-                }
-            }
+        if (!cancelled) {
+          setAuthenticated(response.ok);
         }
-
-        function handleExpiredSession() {
-            setAuthenticated(false);
+      } catch (error) {
+        if (!cancelled) {
+          setAuthenticated(false);
         }
-
-        window.addEventListener(
-            "session-expired",
-            handleExpiredSession
-        );
-
-        checkAuth();
-
-        return () => {
-            cancelled = true;
-
-            window.removeEventListener(
-                "session-expired",
-                handleExpiredSession
-            );
-        };
-    }, []);
-
-    async function handleLogout() {
-        try {
-            const response = await fetch(
-                "http://localhost:5001/api/auth/logout",
-                {
-                    method: "POST",
-                    credentials: "include"
-                }
-            );
-
-            if (!response.ok) {
-                throw new Error("Logout failed");
-            }
-
-            setAuthenticated(false);
-
-        } catch (error) {
-            alert("Unable to log out");
-        }
+      }
     }
 
-    if (authenticated === null) {
-        return <p>Loading...</p>;
+    function handleExpiredSession() {
+      setAuthenticated(false);
     }
 
-    if (!authenticated) {
-        return <Login onLogin={() => setAuthenticated(true)} />;
-    }
+    window.addEventListener("session-expired", handleExpiredSession);
 
-    return <DashboardApp onLogout={handleLogout} />;
+    checkAuth();
+
+    return () => {
+      cancelled = true;
+
+      window.removeEventListener("session-expired", handleExpiredSession);
+    };
+  }, []);
+
+  async function handleLogout() {
+    try {
+      const response = await fetch("http://localhost:5001/api/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+
+      if (!response.ok) {
+        throw new Error("Logout failed");
+      }
+
+      setAuthenticated(false);
+    } catch (error) {
+      alert("Unable to log out");
+    }
+  }
+
+  if (authenticated === null) {
+    return <p>Loading...</p>;
+  }
+
+  if (!authenticated) {
+    return <Login onLogin={() => setAuthenticated(true)} />;
+  }
+
+  return <DashboardApp onLogout={handleLogout} />;
 }
 export default App;

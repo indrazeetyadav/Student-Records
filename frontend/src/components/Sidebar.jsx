@@ -1,4 +1,10 @@
 import { NavLink } from "react-router-dom";
+import {
+    LayoutDashboard,
+    Users,
+    BookOpen,
+    Settings
+} from "lucide-react";
 
 function Sidebar() {
     return (
@@ -7,19 +13,31 @@ function Sidebar() {
 
             <ul>
                 <li>
-                    <NavLink to="/" end>Dashboard</NavLink>
+                    <NavLink to="/" end>
+                        <LayoutDashboard size={19} />
+                        Dashboard
+                    </NavLink>
                 </li>
 
                 <li>
-                    <NavLink to="/students">Students</NavLink>
+                    <NavLink to="/students">
+                        <Users size={19} />
+                        Students
+                    </NavLink>
                 </li>
 
                 <li>
-                    <NavLink to="/courses">Courses</NavLink>
+                    <NavLink to="/courses">
+                        <BookOpen size={19} />
+                        Courses
+                    </NavLink>
                 </li>
 
                 <li>
-                    <NavLink to="/settings">Settings</NavLink>
+                    <NavLink to="/settings">
+                        <Settings size={19} />
+                        Settings
+                    </NavLink>
                 </li>
             </ul>
         </aside>
