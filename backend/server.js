@@ -13,8 +13,9 @@ const auth = require("./middleware/auth");
 require("dotenv").config();
 
 const app = express();
-const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN ||
-    "http://localhost:5173";
+
+const CLIENT_ORIGIN =
+    process.env.CLIENT_ORIGIN || "http://localhost:5173";
 
 app.use(cors({
     origin: CLIENT_ORIGIN,
@@ -31,8 +32,10 @@ if (!process.env.JWT_SECRET) {
 app.use("/api", (req, res, next) => {
     const safeMethods = ["GET", "HEAD", "OPTIONS"];
 
-    if (!safeMethods.includes(req.method) &&
-        req.headers.origin !== CLIENT_ORIGIN) {
+    if (
+        !safeMethods.includes(req.method) &&
+        req.headers.origin !== CLIENT_ORIGIN
+    ) {
         return res.status(403).json({
             message: "Origin not allowed"
         });
@@ -67,9 +70,11 @@ app.post("/api/auth/login", loginLimiter, async (req, res) => {
     try {
         const { email, password } = req.body || {};
 
-        if (typeof email !== "string" ||
+        if (
+            typeof email !== "string" ||
             typeof password !== "string" ||
-            Buffer.byteLength(password, "utf8") > 72) {
+            Buffer.byteLength(password, "utf8") > 72
+        ) {
             return res.status(400).json({
                 message: "Invalid login details"
             });
@@ -79,22 +84,34 @@ app.post("/api/auth/login", loginLimiter, async (req, res) => {
             email: email.trim().toLowerCase()
         }).select("+password");
 
-        if (!admin || !(await bcrypt.compare(password, admin.password))) {
+        const passwordMatches = Boolean(
+            admin && await bcrypt.compare(password, admin.password)
+        );
+
+        // Temporary login diagnostics
+        console.log("Login diagnostic:", {
+            database: mongoose.connection.name,
+            collection: Admin.collection.name,
+            adminFound: Boolean(admin),
+            passwordMatches: passwordMatches
+        });
+
+        if (!passwordMatches) {
             return res.status(401).json({
                 message: "Invalid email or password"
             });
         }
 
         const token = jwt.sign(
-    {
-        sub: admin._id.toString(),
-        ver: admin.tokenVersion ?? 0
-    },
-    process.env.JWT_SECRET,
-    {
-        algorithm: "HS256",
-        expiresIn: "1h"
-    }
+            {
+                sub: admin._id.toString(),
+                ver: admin.tokenVersion ?? 0
+            },
+            process.env.JWT_SECRET,
+            {
+                algorithm: "HS256",
+                expiresIn: "1h"
+            }
         );
 
         res.cookie("token", token, {
@@ -140,6 +157,7 @@ const passwordLimiter = rateLimit({
     }
 });
 
+// Change password
 app.put("/api/auth/password", auth, passwordLimiter, async (req, res) => {
     try {
         const { currentPassword, newPassword } = req.body || {};
@@ -213,6 +231,7 @@ app.put("/api/auth/password", auth, passwordLimiter, async (req, res) => {
         });
     }
 });
+
 // Protect all student APIs
 app.use("/api/students", auth);
 
@@ -222,7 +241,10 @@ app.post("/api/students", async (req, res) => {
         const { rollNo, name, course, status } = req.body || {};
 
         const student = new Student({
-            rollNo, name, course, status
+            rollNo,
+            name,
+            course,
+            status
         });
 
         await student.save();
@@ -324,6 +346,7 @@ app.put("/api/students/:id", async (req, res) => {
     }
 });
 
+// Serve frontend in production
 if (process.env.NODE_ENV === "production") {
     const frontendPath = path.join(
         __dirname,
@@ -343,6 +366,7 @@ if (process.env.NODE_ENV === "production") {
 mongoose.connect(process.env.MONGO_URI)
     .then(() => {
         console.log("MongoDB connected successfully");
+        console.log("Connected database:", mongoose.connection.name);
 
         app.listen(process.env.PORT, () => {
             console.log("Server running on port " + process.env.PORT);
